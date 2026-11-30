@@ -1,44 +1,45 @@
 'use strict';
-/* ============ TETRIS · proportional viewport scaling ============
-   Measures the unscaled layout size of .game-fit once, then on every
-   resize / orientation change computes:
-
-       scale = min(availW / refW, availH / refH)
-
-   and applies it as a single `transform: scale(...)` on .game-fit.
-   The layout dimensions of the element are never changed — only its
-   visual projection — so all CSS (borders, padding, font-sizes) stays
-   in a fixed 1-to-1 px relationship and `getBoundingClientRect()`
-   reports the correct visual box.                                  */
+/* ============ TETRIS · responsive board sizing (no transform: scale) ============
+   The cabinet fills the viewport via CSS flex (base.css); the sidebar compacts
+   independently with CSS clamp(). This script only sizes the board canvas to
+   the largest 1:2 box that fits its column (.board-wrap), so the playfield
+   always fills the available area at any viewport / orientation.           */
 (function () {
-  const wrap  = document.getElementById('gameScale');
-  const inner = document.getElementById('gameFit');
-  if (!wrap || !inner) return;
+  const board = document.getElementById('board');
+  const wrap  = document.querySelector('.board-wrap');
+  if (!board || !wrap) return;
 
-  var refW = 0, refH = 0;
+  /* Measure with offsetWidth/Height (the LAYOUT box), NOT getBoundingClientRect().
+     The .screen power-on animation applies transform: scaleY() to an ancestor;
+     getBoundingClientRect() bakes in that transform, so it reports a wrong (scaled)
+     size during the 0.9s intro and mis-sizes the board. offsetWidth/Height are the
+     stable layout values and are unaffected by ancestor transforms.               */
+  function doFit() {
+    const availW = wrap.offsetWidth;
+    const availH = wrap.offsetHeight;
+    if (!availW || !availH) return;
 
-  function measure() {
-    /* read natural layout size (before any transform) */
-    refW = inner.offsetWidth;
-    refH = inner.offsetHeight;
+    /* box-sizing is border-box, so style.width/height set the BORDER box. We want
+     * the CONTENT box (the actual canvas drawing area) to be exactly 1:2, so pick a
+     * content width `cw`, keep content height = 2*cw, and add the board's own border
+     * back on for the border box. This fills the tighter column axis to 100%.      */
+    const cs  = getComputedStyle(board);
+    const hb  = (parseFloat(cs.borderLeftWidth)  || 0) + (parseFloat(cs.borderRightWidth)  || 0); // total horiz border
+    const vb  = (parseFloat(cs.borderTopWidth)   || 0) + (parseFloat(cs.borderBottomWidth) || 0); // total vert  border
+    let cw = Math.min(availW - hb, (availH - vb) / 2);   // content width from the tighter axis
+    cw = Math.max(60, Math.floor(cw));
+    board.style.width  = (cw + hb) + 'px';   // border-box width
+    board.style.height = (2 * cw + vb) + 'px'; // border-box height  → content is exactly cw x 2cw
   }
 
-  function fit() {
-    if (!refW || !refH) measure();
-    var availW = window.innerWidth  || document.documentElement.clientWidth;
-    var availH = window.innerHeight || document.documentElement.clientHeight;
-    var s = Math.min(availW / refW, availH / refH);
-    if (s > 1) s = 1;
-    inner.style.transform = 'scale(' + s + ')';
-  }
-
-  /* initial measure happens after fonts + layout are settled */
-  window.addEventListener('load', function () { measure(); fit(); });
-  window.addEventListener('resize', fit);
+  window.addEventListener('resize', doFit);
   window.addEventListener('orientationchange', function () {
-    setTimeout(fit, 150);   /* iOS fires resize after orientation */
+    setTimeout(doFit, 150);   /* iOS fires resize after orientation */
   });
-
-  /* also handle dynamic font loading or late layout shifts */
-  setTimeout(function () { measure(); fit(); }, 100);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', doFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(doFit);
+  /* Robust refit whenever the column's real layout size changes (post-intro settle,
+     iOS dynamic toolbar, devtools) — fires on layout changes, not ancestor transforms. */
+  if (typeof ResizeObserver === 'function') new ResizeObserver(doFit).observe(wrap);
+  doFit();
 })();
