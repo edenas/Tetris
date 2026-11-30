@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TETRIS · Classic Arcade</title>
+  <!-- v= cache-buster: bump whenever css/js change so Safari/iOS re-fetches -->
+  <link rel="stylesheet" href="css/base.css?v=3" />
+  <link rel="stylesheet" href="css/ui.css?v=3" />
+</head>
+<body>
+  <div class="game-scale" id="gameScale">
+    <div class="game-fit" id="gameFit">
+
+      <div class="crt">
+        <div class="screen">
+          <header class="marquee">
+            <h1><span class="c1">T</span><span class="c2">E</span><span class="c3">T</span><span class="c4">R</span><span class="c5">I</span><span class="c6">S</span></h1>
+            <p class="tagline">CLASSIC ARCADE · 1988</p>
+          </header>
+
+          <main class="layout">
+            <section class="board-wrap">
+              <canvas id="board" width="300" height="600"></canvas>
+              <div class="overlay" id="overlay">
+                <div class="overlay-inner">
+                  <div class="ov-title" id="ovTitle">TETRIS</div>
+                  <div class="ov-msg" id="ovMsg">PRESS START TO PLAY</div>
+                  <button class="arcade-btn" id="ovBtn" type="button">START</button>
+                  <div class="ov-hint blink" id="ovHint">PRESS ENTER</div>
+                </div>
+              </div>
+            </section>
+
+            <aside class="panel">
+              <div class="panel-box next">
+                <h2>NEXT</h2>
+                <canvas id="next" width="120" height="120"></canvas>
+              </div>
+              <div class="panel-box stats">
+                <div class="stat"><span class="label">SCORE</span><span class="value" id="score">0</span></div>
+                <div class="stat"><span class="label">HIGH</span><span class="value hi" id="high">0</span></div>
+                <div class="stat"><span class="label">LEVEL</span><span class="value" id="level">1</span></div>
+                <div class="stat"><span class="label">LINES</span><span class="value" id="lines">0</span></div>
+              </div>
+              <div class="panel-box keys">
+                <h2 id="keysTitle">KEYS</h2>
+                <ul id="keysList">
+                  <li>← → MOVE</li>
+                  <li>↑ ROTATE</li>
+                  <li>↓ SOFT DROP</li>
+                  <li>SPACE HARD DROP</li>
+                  <li>P PAUSE</li>
+                  <li>R RESTART</li>
+                  <li>M MUTE</li>
+                </ul>
+                <ul id="touchList" class="touch-hint">
+                  <li>DRAG ← → MOVE</li>
+                  <li>TAP ROTATE</li>
+                  <li>PULL ↓ SOFT DROP</li>
+                  <li>RELEASE = DROP STOPS</li>
+                </ul>
+              </div>
+            </aside>
+          </main>
+
+          <footer class="crt-foot">INSERT COIN · BLOCK CORP. · 1988</footer>
+        </div>
+
+        <div class="scanlines" aria-hidden="true"></div>
+        <div class="vignette" aria-hidden="true"></div>
+      </div>
+
+      <nav class="touch-controls" aria-label="Touch controls">
+        <button type="button" id="btnPause"   class="tc-btn wide">PAUSE</button>
+        <button type="button" id="btnRestart" class="tc-btn wide danger">RESTART</button>
+        <button type="button" id="btnMute"    class="tc-btn wide" aria-label="Toggle sound">SOUND</button>
+      </nav>
+
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/tetrominoes.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/fit.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
